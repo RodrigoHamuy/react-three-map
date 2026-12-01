@@ -1,7 +1,9 @@
 import { createPortal, useFrame, useThree } from "@react-three/fiber";
-import { PropsWithChildren, memo, useLayoutEffect, useRef, useState } from "react";
+import { PropsWithChildren, memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Matrix4Tuple, PerspectiveCamera, Scene } from "three";
 import { syncCamera } from "../core/sync-camera";
+import { Coords } from "./coords";
+import { CoordinatesContext } from "../core/use-coords";
 import { useCoordsToMatrix } from "../core/use-coords-to-matrix";
 import { R3M, useR3M } from "../core/use-r3m";
 
@@ -24,10 +26,14 @@ export const Coordinates = memo<CoordinatesProps>(({
   });
 
 
-  return <>{createPortal(<>
+  const coords = useMemo<Coords>(() => ({
+    latitude, longitude, altitude,
+  }), [latitude, longitude, altitude]);
+
+  return <>{createPortal(<CoordinatesContext.Provider value={coords}>
     <RenderAtCoords r3m={r3m} origin={origin} />
     {children}
-  </>, scene, { events: { priority: 2 } })}</>
+  </CoordinatesContext.Provider>, scene, { events: { priority: 2 } })}</>
 })
 
 Coordinates.displayName = 'Coordinates';
