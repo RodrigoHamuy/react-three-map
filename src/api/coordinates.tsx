@@ -1,5 +1,5 @@
 import { createPortal, useFrame, useThree } from "@react-three/fiber";
-import { PropsWithChildren, memo, useLayoutEffect, useRef, useState } from "react";
+import { PropsWithChildren, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Matrix4Tuple, PerspectiveCamera, Scene } from "three";
 import { syncCamera } from "../core/sync-camera";
 import { useCoordsToMatrix } from "../core/use-coords-to-matrix";
@@ -48,6 +48,11 @@ function RenderAtCoords({ r3m, origin }: RenderAtCoordsProps) {
     syncCamera(cameraRef.current, origin, r3m.viewProjMx);
     gl.render(scene, cameraRef.current);
   })
+
+  // a moved `<Coordinates>` only shows once the map draws again, also with `frameloop="demand"`
+  useEffect(() => {
+    r3m.map?.triggerRepaint();
+  }, [r3m, origin]);
 
   useLayoutEffect(() => {
     if (!cameraRef.current) return;
