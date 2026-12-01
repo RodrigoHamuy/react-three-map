@@ -1,7 +1,9 @@
 import { createPortal, useFrame, useThree } from "@react-three/fiber";
-import { PropsWithChildren, memo, useLayoutEffect, useRef, useState } from "react";
+import { PropsWithChildren, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Matrix4Tuple, PerspectiveCamera, Scene } from "three";
 import { syncCamera } from "../core/sync-camera";
+import { Coords, CoordsOptions } from "./coords";
+import { CoordinatesContext, useEllipsoid } from "../core/use-coords";
 import { useCoordsToMatrix } from "../core/use-coords-to-matrix";
 import { R3M, useR3M } from "../core/use-r3m";
 
@@ -19,15 +21,21 @@ export const Coordinates = memo<CoordinatesProps>(({
 
   const r3m = useR3M();
 
+  const ellipsoid = useEllipsoid();
+
   const origin = useCoordsToMatrix({
-    latitude, longitude, altitude, fromLngLat: r3m.fromLngLat,
+    latitude, longitude, altitude, ellipsoid, fromLngLat: r3m.fromLngLat,
   });
 
 
-  return <>{createPortal(<>
+  const coords = useMemo<Coords & CoordsOptions>(() => ({
+    latitude, longitude, altitude, ellipsoid,
+  }), [latitude, longitude, altitude, ellipsoid]);
+
+  return <>{createPortal(<CoordinatesContext.Provider value={coords}>
     <RenderAtCoords r3m={r3m} origin={origin} />
     {children}
-  </>, scene, { events: { priority: 2 } })}</>
+  </CoordinatesContext.Provider>, scene, { events: { priority: 2 } })}</>
 })
 
 Coordinates.displayName = 'Coordinates';
@@ -48,6 +56,11 @@ function RenderAtCoords({ r3m, origin }: RenderAtCoordsProps) {
     syncCamera(cameraRef.current, origin, r3m.viewProjMx);
     gl.render(scene, cameraRef.current);
   })
+
+  // a moved `<Coordinates>` only shows once the map draws again, also with `frameloop="demand"`
+  useEffect(() => {
+    r3m.map?.triggerRepaint();
+  }, [r3m, origin]);
 
   useLayoutEffect(() => {
     if (!cameraRef.current) return;

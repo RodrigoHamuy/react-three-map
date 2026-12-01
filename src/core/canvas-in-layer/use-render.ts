@@ -1,4 +1,5 @@
 import { RootState } from "@react-three/fiber";
+import { useEffect } from "react";
 import { Matrix4Tuple, PerspectiveCamera } from "three";
 import { UseBoundStore } from "zustand";
 import { MapInstance } from "../generic-map";
@@ -26,5 +27,11 @@ export function useRender({
     advance(Date.now() * 0.001, true);
     if (!frameloop || frameloop === 'always') map.triggerRepaint();
   })
+
+  // a moved origin or a change of `ellipsoid` only shows once the map draws again, also with `frameloop="demand"`
+  useEffect(() => {
+    map.triggerRepaint();
+  }, [map, origin]);
+
   return render;
 }
