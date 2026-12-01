@@ -83,6 +83,11 @@ export const SyncCameraFC = memo<SyncCameraFCProps>(({
     setOnRender && setOnRender(() => onRender)
   }, [setOnRender, onRender])
 
+  // a moved origin only shows once the map draws again, also with `frameloop="demand"`
+  useEffect(() => {
+    map.triggerRepaint();
+  }, [map, origin]);
+
   useLayoutEffect(() => {
     if (!manualRender) return;
     set({ camera: camRef.current! }); // eslint-disable-line @typescript-eslint/no-non-null-assertion
