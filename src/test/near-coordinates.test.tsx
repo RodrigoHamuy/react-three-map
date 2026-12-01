@@ -6,7 +6,7 @@ import { Coordinates } from "../api/coordinates";
 import { Coords } from "../api/coords";
 import { coordsToVector3 } from "../api/coords-to-vector-3";
 import { NearCoordinates } from "../api/near-coordinates";
-import { useCoords } from "../core/use-coords";
+import { useCoords, useEllipsoid } from "../core/use-coords";
 import { canvasModes, canvasSize, setUpCanvas } from "./render-canvas";
 
 vi.mock('react-use-measure', () => ({ default: () => [() => undefined, canvasSize] }));
@@ -29,12 +29,13 @@ function MountProbe({ position }: { position: { current?: Vector3Tuple } }) {
   return <object3D ref={ref} />;
 }
 
-/** counts its renders, and those of `useCoords` */
+/** counts its renders, and those of `useCoords` and `useEllipsoid` */
 function CoordsReader({ renders, setCanvasStore }: {
   renders: { current: number },
   setCanvasStore?: { current?: (state: object) => void },
 }) {
   useCoords();
+  useEllipsoid();
   const set = useThree(s => s.set);
   if (setCanvasStore) setCanvasStore.current = set;
   renders.current++;

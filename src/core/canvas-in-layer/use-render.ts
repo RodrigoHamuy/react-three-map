@@ -28,7 +28,7 @@ export function useRender({
     if (!frameloop || frameloop === 'always') map.triggerRepaint();
   })
 
-  // a moved origin only shows once the map draws again, also with `frameloop="demand"`
+  // a moved origin or a change of `ellipsoid` only shows once the map draws again, also with `frameloop="demand"`
   useEffect(() => {
     map.triggerRepaint();
   }, [map, origin]);
